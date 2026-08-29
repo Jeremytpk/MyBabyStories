@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TOKENS } from "../constants";
 import { cardStyle, btnPrimary, btnGhost } from "../styles";
 import { Label } from "./ui";
+import { StarIcon } from "./Icons";
 
 export function RatingModal({ book, onSubmit, onSkip }) {
   const [rating, setRating] = useState(0);
@@ -24,9 +25,9 @@ export function RatingModal({ book, onSubmit, onSkip }) {
               onMouseEnter={() => setHover(n)}
               onMouseLeave={() => setHover(0)}
               aria-label={`${n} star${n > 1 ? "s" : ""}`}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: 32, lineHeight: 1, padding: 0, color: (hover || rating) >= n ? TOKENS.gold : "rgba(42,33,24,0.2)" }}
+              style={{ background: "none", border: "none", cursor: "pointer", lineHeight: 1, padding: 0, color: (hover || rating) >= n ? TOKENS.gold : "rgba(42,33,24,0.2)" }}
             >
-              ★
+              <StarIcon size={30} filled={(hover || rating) >= n} />
             </button>
           ))}
         </div>

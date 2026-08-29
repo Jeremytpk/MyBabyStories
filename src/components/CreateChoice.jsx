@@ -1,16 +1,17 @@
 import { TOKENS } from "../constants";
 import { cardStyle } from "../styles";
+import { PencilIcon, SparkleIcon } from "./Icons";
 
 const OPTIONS = [
   {
     id: "manual",
-    icon: "✍️",
+    Icon: PencilIcon,
     title: "Write it yourself",
     description: "Add your own pages — pick which ones have a picture, which have text, and put them in whatever order you like.",
   },
   {
     id: "ai",
-    icon: "✨",
+    Icon: SparkleIcon,
     title: "Let AI write it",
     description: "Enter a title, an author, and what it's about — we'll write a gentle picture book for you.",
   },
@@ -29,7 +30,7 @@ export function CreateChoice({ onChoose }) {
             onClick={() => onChoose(o.id)}
             style={{ ...cardStyle, textAlign: "left", cursor: "pointer", border: "none", display: "flex", flexDirection: "column", gap: 10 }}
           >
-            <span style={{ fontSize: 32 }}>{o.icon}</span>
+            <o.Icon size={30} style={{ color: TOKENS.gold }} />
             <span style={{ fontFamily: "Fraunces", fontWeight: 600, fontSize: 20, color: TOKENS.ink }}>{o.title}</span>
             <span style={{ fontFamily: "Quicksand", fontSize: 14, color: "#6B5E4C", lineHeight: 1.5 }}>{o.description}</span>
           </button>

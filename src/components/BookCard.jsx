@@ -1,6 +1,7 @@
 import { TOKENS } from "../constants";
 import { cardStyle } from "../styles";
 import { Scene } from "./Scene";
+import { TrashIcon, HeartIcon, StarIcon } from "./Icons";
 
 export function BookCard({ book, onOpen, liked, onToggleLike, myRating, onDelete }) {
   return (
@@ -21,7 +22,7 @@ export function BookCard({ book, onOpen, liked, onToggleLike, myRating, onDelete
                 color: "#fff", fontSize: 14, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
               }}
             >
-              🗑
+              <TrashIcon size={15} />
             </button>
           )}
           <button
@@ -30,10 +31,10 @@ export function BookCard({ book, onOpen, liked, onToggleLike, myRating, onDelete
             style={{
               width: 32, height: 32, borderRadius: "50%",
               border: "none", background: "rgba(0,0,0,0.35)", color: liked ? TOKENS.coral : "#fff",
-              fontSize: 16, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+              cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
             }}
           >
-            {liked ? "♥" : "♡"}
+            <HeartIcon size={16} filled={liked} />
           </button>
         </div>
       </div>
@@ -52,8 +53,10 @@ export function BookCard({ book, onOpen, liked, onToggleLike, myRating, onDelete
             </span>
           )}
           {myRating > 0 && (
-            <span style={{ fontFamily: "Quicksand", fontSize: 12, color: "#9A8F7A" }}>
-              {"★".repeat(myRating)}{"☆".repeat(5 - myRating)}
+            <span style={{ display: "inline-flex", gap: 1, color: "#9A8F7A" }}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <StarIcon key={n} size={12} filled={n <= myRating} />
+              ))}
             </span>
           )}
         </div>

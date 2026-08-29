@@ -5,6 +5,7 @@ import { btnPrimary, btnGhostLight } from "../styles";
 import { Chip } from "./ui";
 import { Scene } from "./Scene";
 import { RatingModal } from "./RatingModal";
+import { PlayIcon, PauseIcon, RepeatIcon } from "./Icons";
 
 const ENGINE_LABELS = { google: "Google voice", elevenlabs: "ElevenLabs voice" };
 const FLIP_MS = 480;
@@ -163,7 +164,7 @@ export function Reader({ book, onDone, onRate, availableSlots, activeSlot, setAc
         {configuredSlots.length > 1 && (
           <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginBottom: 10 }}>
             {configuredSlots.map((s) => (
-              <Chip key={s.id} active={activeSlot === s.id} onClick={() => setActiveSlot(s.id)}>
+              <Chip key={s.id} active={activeSlot === s.id} onClick={() => setActiveSlot(s.id)} light>
                 {s.label.split(" — ")[0]}
               </Chip>
             ))}
@@ -171,14 +172,19 @@ export function Reader({ book, onDone, onRate, availableSlots, activeSlot, setAc
         )}
 
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-          <Chip active={autoAdvance} onClick={() => setAutoAdvance((a) => !a)}>
-            🔁 Auto-read next page
+          <Chip active={autoAdvance} onClick={() => setAutoAdvance((a) => !a)} light>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <RepeatIcon size={15} /> Auto-read next page
+            </span>
           </Chip>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
           <button onClick={() => (narrating ? stopNarration() : playNarration(idx))} style={btnGhostLight}>
-            {narrating ? "⏸ Stop reading" : "▶ Read this page"}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              {narrating ? <PauseIcon size={15} /> : <PlayIcon size={15} />}
+              {narrating ? "Stop reading" : "Read this page"}
+            </span>
           </button>
           <span style={{ fontFamily: "Quicksand", fontSize: 12, color: "#C9D0E0" }}>
             Page {idx + 1} of {total}

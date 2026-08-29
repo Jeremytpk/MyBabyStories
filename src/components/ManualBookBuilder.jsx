@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TOKENS } from "../constants";
 import { cardStyle, inputStyle, btnPrimary, btnGhost } from "../styles";
 import { Label } from "./ui";
+import { CloseIcon } from "./Icons";
 
 function emptyPage() {
   return { key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, text: "", image: null };
@@ -71,7 +72,9 @@ export function ManualBookBuilder({ onAdded, onBack }) {
                   <div style={{ display: "flex", gap: 4 }}>
                     <button onClick={() => move(i, -1)} disabled={i === 0} style={smallBtnStyle(i === 0)}>▲</button>
                     <button onClick={() => move(i, 1)} disabled={i === pages.length - 1} style={smallBtnStyle(i === pages.length - 1)}>▼</button>
-                    <button onClick={() => removePage(p.key)} disabled={pages.length === 1} style={smallBtnStyle(pages.length === 1)} aria-label="Remove page">✕</button>
+                    <button onClick={() => removePage(p.key)} disabled={pages.length === 1} style={smallBtnStyle(pages.length === 1)} aria-label="Remove page">
+                      <CloseIcon size={10} />
+                    </button>
                   </div>
                 </div>
 
