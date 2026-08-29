@@ -125,6 +125,9 @@ export default function App() {
         />
       )}
       {view === "auth" && <AuthView onSignedIn={(u) => { setUser(u); setView("library"); }} />}
+      <div style={{ textAlign: "center", padding: "24px 24px 32px", fontFamily: "Quicksand", fontSize: 12, color: "#8E9AB8" }}>
+        Powered by Jerttech
+      </div>
     </div>
   );
 }

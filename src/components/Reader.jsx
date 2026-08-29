@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TOKENS, VOICE_SLOTS } from "../constants";
 import { speakPage } from "../lib/api";
 import { btnPrimary, btnGhost, btnGhostLight } from "../styles";
@@ -30,15 +30,31 @@ export function Reader({ book, onDone, onRate, availableSlots, activeSlot, setAc
   const [flip, setFlip] = useState(null);
   const [narrating, setNarrating] = useState(false);
   const [engine, setEngine] = useState(null); // "google" | "elevenlabs" | "browser"
+  const [autoAdvance, setAutoAdvance] = useState(false);
   const [showRating, setShowRating] = useState(false);
   const total = book.pages.length;
   const configuredSlots = VOICE_SLOTS.filter((s) => availableSlots.includes(s.id));
 
-  useEffect(() => () => window.speechSynthesis && window.speechSynthesis.cancel(), []);
+  // controllerRef holds the in-flight/playing narration's stop() handle.
+  // playTokenRef guards against a stale onEnd (from a playback that was
+  // just stopped or superseded) still triggering an auto-advance.
+  const controllerRef = useRef(null);
+  const playTokenRef = useRef(0);
+  const autoAdvanceRef = useRef(autoAdvance);
+  autoAdvanceRef.current = autoAdvance;
+
+  const stopNarration = () => {
+    playTokenRef.current += 1;
+    controllerRef.current?.stop();
+    controllerRef.current = null;
+    setNarrating(false);
+  };
+
+  useEffect(() => () => stopNarration(), []);
 
   const goTo = (next) => {
     if (next < 0 || next >= total || flip) return;
-    window.speechSynthesis && window.speechSynthesis.cancel();
+    stopNarration();
     const dir = next > idx ? "next" : "prev";
     // Forward: the overlay carries the OUTGOING page and swings away to
     // reveal the new content already sitting underneath. Backward: the
@@ -55,12 +71,27 @@ export function Reader({ book, onDone, onRate, availableSlots, activeSlot, setAc
     });
     setTimeout(() => setFlip(null), FLIP_MS + 60);
   };
-  const playNarration = () => {
+  const playNarration = (pageIndex) => {
+    const targetIdx = pageIndex ?? idx;
+    const text = book.pages[targetIdx].text;
+    playTokenRef.current += 1;
+    const token = playTokenRef.current;
     setNarrating(true);
-    speakPage(book.pages[idx].text, {
+    controllerRef.current = speakPage(text, {
       slot: activeSlot,
-      onStart: (which) => setEngine(which),
-      onEnd: () => setNarrating(false),
+      onStart: (which) => { if (playTokenRef.current === token) setEngine(which); },
+      onEnd: () => {
+        // A stale token means this playback was stopped or superseded
+        // (manual navigation, the Stop button, or a new narration already
+        // started) — ignore it so it can't resume or auto-advance on its own.
+        if (playTokenRef.current !== token) return;
+        setNarrating(false);
+        controllerRef.current = null;
+        if (autoAdvanceRef.current && targetIdx < total - 1) {
+          goTo(targetIdx + 1);
+          playNarration(targetIdx + 1);
+        }
+      },
     });
   };
   const page = book.pages[idx];
@@ -119,8 +150,16 @@ export function Reader({ book, onDone, onRate, availableSlots, activeSlot, setAc
             </div>
           )}
 
+          <div style={{ marginTop: 14 }}>
+            <Chip active={autoAdvance} onClick={() => setAutoAdvance((a) => !a)}>
+              🔁 Auto-read next page
+            </Chip>
+          </div>
+
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 18 }}>
-            <button onClick={playNarration} style={btnGhost} disabled={narrating}>{narrating ? "🔊 Reading…" : "▶ Read this page"}</button>
+            <button onClick={() => (narrating ? stopNarration() : playNarration(idx))} style={btnGhost}>
+              {narrating ? "⏸ Stop reading" : "▶ Read this page"}
+            </button>
             <span style={{ fontFamily: "Quicksand", fontSize: 12, color: "#9A8F7A", textAlign: "right" }}>
               Page {idx + 1} of {total}
               {narrating && (

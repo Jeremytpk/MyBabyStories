@@ -58,24 +58,55 @@ export async function getAvailableVoiceSlots() {
 // (whichever is configured for the slot) and reports which one it used via
 // the X-TTS-Engine response header. Falls back to the browser voice if
 // neither is configured for the slot, or on any request error.
-export async function speakPage(text, { slot, onEnd, onStart }) {
-  try {
-    const res = await fetch("/api/narrate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, slot }),
-    });
-    if (!res.ok) throw new Error("Narration request failed");
-    const engine = res.headers.get("X-TTS-Engine") || "elevenlabs";
-    onStart && onStart(engine);
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const audio = new Audio(url);
-    audio.onended = () => { URL.revokeObjectURL(url); onEnd && onEnd(); };
-    audio.onerror = () => { URL.revokeObjectURL(url); onStart && onStart("browser"); speakBrowser(text, onEnd); };
-    audio.play();
-  } catch (e) {
-    onStart && onStart("browser");
-    speakBrowser(text, onEnd);
-  }
+//
+// Returns a controller object synchronously (before the fetch resolves) so
+// the caller can stop playback — e.g. a user-initiated pause — even while
+// the narration request is still in flight. Once stopped, onEnd is never
+// called, so callers can distinguish "finished on its own" (advance to the
+// next page) from "the user stopped it" (do nothing further).
+export function speakPage(text, { slot, onEnd, onStart }) {
+  const controller = new AbortController();
+  let audio = null;
+  let stopped = false;
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    controller.abort();
+    if (audio) { audio.pause(); audio.currentTime = 0; }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  };
+
+  (async () => {
+    try {
+      const res = await fetch("/api/narrate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, slot }),
+        signal: controller.signal,
+      });
+      if (stopped) return;
+      if (!res.ok) throw new Error("Narration request failed");
+      const engine = res.headers.get("X-TTS-Engine") || "elevenlabs";
+      const blob = await res.blob();
+      if (stopped) return;
+      const url = URL.createObjectURL(blob);
+      audio = new Audio(url);
+      onStart && onStart(engine);
+      audio.onended = () => { URL.revokeObjectURL(url); if (!stopped) onEnd && onEnd(); };
+      audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        if (stopped) return;
+        onStart && onStart("browser");
+        speakBrowser(text, () => { if (!stopped) onEnd && onEnd(); });
+      };
+      audio.play();
+    } catch (e) {
+      if (stopped || e.name === "AbortError") return;
+      onStart && onStart("browser");
+      speakBrowser(text, () => { if (!stopped) onEnd && onEnd(); });
+    }
+  })();
+
+  return { stop };
 }
