@@ -106,7 +106,10 @@ async function synthesizeElevenLabs(text, slot) {
 
 const SLOTS = ["narrator", "altNarrator", "friend"];
 
-const router = express.Router();
+// Named export (not default) — sidesteps CJS/ESM default-interop bugs seen
+// in some serverless bundlers, which can hand the importer the whole module
+// namespace object instead of unwrapping .default.
+export const router = express.Router();
 
 router.post("/generate-story", async (req, res) => {
   if (!ANTHROPIC_API_KEY) {
@@ -200,5 +203,3 @@ router.post("/narrate", async (req, res) => {
   }
   res.status(502).json({ error: "Narration failed." });
 });
-
-export default router;
