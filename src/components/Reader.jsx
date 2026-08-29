@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TOKENS, VOICE_SLOTS } from "../constants";
 import { speakPage } from "../lib/api";
-import { btnPrimary, btnGhost, btnGhostLight } from "../styles";
+import { btnPrimary, btnGhostLight } from "../styles";
 import { Chip } from "./ui";
 import { Scene } from "./Scene";
 import { RatingModal } from "./RatingModal";
@@ -136,37 +136,9 @@ export function Reader({ book, onDone, onRate, availableSlots, activeSlot, setAc
         {/* Right page — text (and the flip overlay lives here) */}
         <div style={{
           flex: 1, minWidth: 0, background: TOKENS.paper, position: "relative", overflow: "hidden",
-          perspective: 1800, padding: 28, display: "flex", flexDirection: "column", justifyContent: "space-between",
+          perspective: 1800, padding: 28, display: "flex", flexDirection: "column", justifyContent: "flex-start",
         }}>
           <p style={{ fontFamily: "Fraunces", fontSize: 21, lineHeight: 1.6, color: TOKENS.ink, flex: 1 }}>{page.text}</p>
-
-          {configuredSlots.length > 1 && (
-            <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
-              {configuredSlots.map((s) => (
-                <Chip key={s.id} active={activeSlot === s.id} onClick={() => setActiveSlot(s.id)}>
-                  {s.label.split(" — ")[0]}
-                </Chip>
-              ))}
-            </div>
-          )}
-
-          <div style={{ marginTop: 14 }}>
-            <Chip active={autoAdvance} onClick={() => setAutoAdvance((a) => !a)}>
-              🔁 Auto-read next page
-            </Chip>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 18 }}>
-            <button onClick={() => (narrating ? stopNarration() : playNarration(idx))} style={btnGhost}>
-              {narrating ? "⏸ Stop reading" : "▶ Read this page"}
-            </button>
-            <span style={{ fontFamily: "Quicksand", fontSize: 12, color: "#9A8F7A", textAlign: "right" }}>
-              Page {idx + 1} of {total}
-              {narrating && (
-                <div>{ENGINE_LABELS[engine] || "Browser voice (fallback)"}</div>
-              )}
-            </span>
-          </div>
 
           {flip && (
             <div style={{
@@ -180,6 +152,40 @@ export function Reader({ book, onDone, onRate, availableSlots, activeSlot, setAc
               <p style={{ fontFamily: "Fraunces", fontSize: 21, lineHeight: 1.6, color: TOKENS.ink, flex: 1 }}>{flip.page.text}</p>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Reading controls — voice, auto-advance, and playback — live below
+          the book itself rather than inside the page card, since they act
+          on the whole book/session (the chosen voice carries across every
+          page and auto-advanced page), not just the page currently shown. */}
+      <div style={{ marginTop: 22, textAlign: "center" }}>
+        {configuredSlots.length > 1 && (
+          <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginBottom: 10 }}>
+            {configuredSlots.map((s) => (
+              <Chip key={s.id} active={activeSlot === s.id} onClick={() => setActiveSlot(s.id)}>
+                {s.label.split(" — ")[0]}
+              </Chip>
+            ))}
+          </div>
+        )}
+
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+          <Chip active={autoAdvance} onClick={() => setAutoAdvance((a) => !a)}>
+            🔁 Auto-read next page
+          </Chip>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
+          <button onClick={() => (narrating ? stopNarration() : playNarration(idx))} style={btnGhostLight}>
+            {narrating ? "⏸ Stop reading" : "▶ Read this page"}
+          </button>
+          <span style={{ fontFamily: "Quicksand", fontSize: 12, color: "#C9D0E0" }}>
+            Page {idx + 1} of {total}
+            {narrating && (
+              <div>{ENGINE_LABELS[engine] || "Browser voice (fallback)"}</div>
+            )}
+          </span>
         </div>
       </div>
 
