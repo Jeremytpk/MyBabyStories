@@ -9,9 +9,13 @@ import { Wizard } from "./components/Wizard";
 import { ManualBookBuilder } from "./components/ManualBookBuilder";
 import { Reader } from "./components/Reader";
 import { AuthView } from "./components/AuthView";
+import { Footer } from "./components/Footer";
+import { Terms } from "./components/Terms";
+import { PrivacyPolicy } from "./components/PrivacyPolicy";
 
 export default function App() {
   const [view, setView] = useState("landing");
+  const [preLegalView, setPreLegalView] = useState("landing");
   const [createMode, setCreateMode] = useState(null); // null | "manual" | "ai"
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -125,9 +129,9 @@ export default function App() {
         />
       )}
       {view === "auth" && <AuthView onSignedIn={(u) => { setUser(u); setView("library"); }} />}
-      <div style={{ textAlign: "center", padding: "24px 24px 32px", fontFamily: "Quicksand", fontSize: 12, color: "#8E9AB8" }}>
-        Powered by Jerttech
-      </div>
+      {view === "terms" && <Terms onBack={() => setView(preLegalView)} />}
+      {view === "privacy" && <PrivacyPolicy onBack={() => setView(preLegalView)} />}
+      <Footer onNavigate={(v) => { setPreLegalView(view); setView(v); }} />
     </div>
   );
 }
